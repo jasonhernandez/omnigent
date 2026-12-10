@@ -50,6 +50,17 @@ def test_session_web_link_plain_server() -> None:
     assert notifier._session_web_link("conv_abc") == "http://localhost:6767/c/conv_abc"
 
 
+def test_session_web_link_uses_the_public_web_url(monkeypatch) -> None:
+    """OMNIGENT_SLACK_WEB_URL replaces a loopback server URL in links people open."""
+    import logging
+
+    from omnigent_slack.notifications import SlackNotifier
+
+    monkeypatch.setenv("OMNIGENT_SLACK_WEB_URL", "https://omni.example.ts.net/")
+    notifier = SlackNotifier(server_url="http://127.0.0.1:6767", logger=logging.getLogger("test"))
+    assert notifier._session_web_link("conv_abc") == "https://omni.example.ts.net/c/conv_abc"
+
+
 def test_session_web_link_maps_workspace_api_mount_to_ui() -> None:
     """A workspace-hosted API mount links to the /omnigent web UI, keeping ?o=.
 
