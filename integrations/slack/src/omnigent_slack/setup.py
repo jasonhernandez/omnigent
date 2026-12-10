@@ -24,7 +24,7 @@ from omnigent_slack.omnigent import (
     ValidatedServer,
 )
 from omnigent_slack.store import SQLiteStore
-from omnigent_slack.text import truncate_option
+from omnigent_slack.text import public_url, truncate_option
 
 # Block Kit identifiers shared by the modal builders and the submission
 # handlers. Keeping them in one place avoids drift between what a modal renders
@@ -775,7 +775,7 @@ class SetupFlow:
             user_id,
             text=(
                 f":white_check_mark: You're set up! I'll use *{config.agent_name}*"
-                f"{host_line} on {server_url}. Mention me in a channel or message me "
+                f"{host_line} on {public_url(server_url)}. Mention me in a channel or message me "
                 "here to start."
             ),
             purpose="setup confirmation",
@@ -899,7 +899,7 @@ def no_agents_modal(server_url: str) -> dict[str, Any]:
                 "text": {
                     "type": "mrkdwn",
                     "text": (
-                        f":warning: *{server_url}* has no agents available.\n"
+                        f":warning: *{public_url(server_url)}* has no agents available.\n"
                         "Add an agent on the server, then run `/omnigent` again."
                     ),
                 },
@@ -931,7 +931,7 @@ def login_waiting_modal(server_url: str, verification_url: str, user_code: str) 
                 "text": {
                     "type": "mrkdwn",
                     "text": (
-                        f"*{server_url}* requires login.\n\n"
+                        f"*{public_url(server_url)}* requires login.\n\n"
                         f"1. <{verification_url}|Open the login page> and sign in"
                         f"{code_hint}.\n"
                         "2. This window will continue automatically once you're done."
@@ -964,7 +964,7 @@ def enrollment_waiting_modal(server_url: str, enrollment_url: str) -> dict[str, 
                 "text": {
                     "type": "mrkdwn",
                     "text": (
-                        f"*{server_url}* is hosted on Databricks and needs a quick "
+                        f"*{public_url(server_url)}* is hosted on Databricks and needs a quick "
                         "sign-in.\n\n"
                         f"1. <{enrollment_url}|Sign in with Databricks> in your browser.\n"
                         "2. This window will continue automatically once you're done."
@@ -984,7 +984,7 @@ def enrollment_waiting_modal(server_url: str, enrollment_url: str) -> dict[str, 
 def login_failed_modal(server_url: str, reason: str) -> dict[str, Any]:
     # Terminal screen when login is denied, expires, or errors. The user
     # re-runs /omnigent to try again.
-    where = f" to *{server_url}*" if server_url else ""
+    where = f" to *{public_url(server_url)}*" if server_url else ""
     return {
         "type": "modal",
         "callback_id": CALLBACK_SETUP_INFO,
@@ -1048,7 +1048,7 @@ def select_modal(
     blocks: list[dict[str, Any]] = [
         {
             "type": "section",
-            "text": {"type": "mrkdwn", "text": f"Connected to *{server_url}*."},
+            "text": {"type": "mrkdwn", "text": f"Connected to *{public_url(server_url)}*."},
         },
     ]
     agent_options = _agent_options(validated.agents)

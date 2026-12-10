@@ -1817,3 +1817,26 @@ async def test_an_unreachable_capability_probe_does_not_claim_non_support(
     assert not any("doesn't provision one" in note for note in notes)
     # The option is still withheld — a create against it would 422.
     assert MANAGED_HOST_VALUE not in [o["value"] for o in _element(view, HOST_BLOCK)["options"]]
+
+
+def test_shown_urls_use_the_public_web_url_but_the_host_hint_does_not(monkeypatch) -> None:
+    """Setup screens show OMNIGENT_SLACK_WEB_URL; `omni host --server` keeps the
+    URL the bot itself reaches, which is what a host beside it can reach too."""
+    from omnigent_slack.setup import host_unavailable_text, login_failed_modal
+
+    monkeypatch.setenv("OMNIGENT_SLACK_WEB_URL", "https://omni.example.ts.net")
+    modal = login_failed_modal("http://127.0.0.1:6767", "denied")
+    shown = modal["blocks"][0]["text"]["text"]
+    assert "https://omni.example.ts.net" in shown
+    assert "127.0.0.1" not in shown
+    assert "omni host --server http://127.0.0.1:6767" in host_unavailable_text(
+        "http://127.0.0.1:6767"
+    )
+
+
+def test_shown_urls_are_the_server_url_when_no_web_url_is_set(monkeypatch) -> None:
+    from omnigent_slack.setup import login_failed_modal
+
+    monkeypatch.delenv("OMNIGENT_SLACK_WEB_URL", raising=False)
+    shown = login_failed_modal("http://127.0.0.1:6767", "denied")["blocks"][0]["text"]["text"]
+    assert "http://127.0.0.1:6767" in shown

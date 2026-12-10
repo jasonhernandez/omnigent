@@ -52,3 +52,17 @@ SLACK_OPTION_CHAR_LIMIT = 75
 def truncate_option(text: str, limit: int = SLACK_OPTION_CHAR_LIMIT) -> str:
     """Fit ``text`` within a Block Kit option's char cap, eliding with ``…``."""
     return text if len(text) <= limit else text[: limit - 1] + "…"
+
+
+def public_url(server_url: str) -> str:
+    """The server URL to SHOW people, which may differ from the one the bot calls.
+
+    The bot often reaches its server on loopback (``http://127.0.0.1:6767``),
+    an address no Slack user's browser can open. ``OMNIGENT_SLACK_WEB_URL``,
+    when set, is the address people use (e.g. a tailnet or proxy URL); every
+    link and URL the bot shows uses it, while API calls keep the server URL.
+    """
+    import os
+
+    web = os.environ.get("OMNIGENT_SLACK_WEB_URL", "").strip().rstrip("/")
+    return web or server_url

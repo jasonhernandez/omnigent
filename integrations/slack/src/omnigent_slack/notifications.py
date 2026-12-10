@@ -6,7 +6,7 @@ from urllib.parse import urlsplit, urlunsplit
 
 from omnigent_slack.models import ThreadKey
 from omnigent_slack.omnigent import OutputFile
-from omnigent_slack.text import GENERIC_FAILURE_TEXT, truncate_for_slack
+from omnigent_slack.text import GENERIC_FAILURE_TEXT, public_url, truncate_for_slack
 
 if TYPE_CHECKING:
     from omnigent_slack.streaming import SlackClientProtocol
@@ -258,7 +258,7 @@ class SlackNotifier:
         # hosts open in the right workspace. (This bot is standalone — it can't
         # import ``omnigent.util.server_url`` — so the mount mapping is mirrored
         # here.)
-        parts = urlsplit(self._server_url.rstrip("/"))
+        parts = urlsplit(public_url(self._server_url).rstrip("/"))
         if parts.path == "/api/2.0/omnigent":
             return urlunsplit(
                 (parts.scheme, parts.netloc, f"/omnigent/c/{session_id}", parts.query, "")
